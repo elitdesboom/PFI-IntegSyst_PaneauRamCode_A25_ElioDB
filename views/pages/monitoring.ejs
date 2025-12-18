@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<!--
+/**
+  * @file     monitoring.ejs
+  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+  * @version  1.0
+  * @date     13/12/2025
+  * @brief    PFI - Panneau RAM - Page de monitoring temps réel
+  * @details  Visualisation en temps réel des 6 unités via MQTT
+  */
+-->
+<html lang="fr">
+<head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <title>Panneau RAM - Monitoring Temps Réel</title>
+    <style>
+        .monitoring-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-xl);
+        }
+        
+        .monitor-widget {
+            background: rgba(0, 20, 0, 0.6);
+            border: 2px solid var(--color-primary);
+            padding: var(--spacing-lg);
+            box-shadow: 0 0 20px rgba(0, 204, 0, 0.3);
+        }
+        
+        .monitor-widget h3 {
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-md);
+            text-align: center;
+            font-size: var(--font-size-xl);
+            text-shadow: 0 0 10px rgba(0, 204, 0, 0.5);
+        }
+        
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--spacing-sm);
+            border-bottom: 1px solid rgba(0, 204, 0, 0.2);
+        }
+        
+        .data-label {
+            color: #888;
+        }
+        
+        .data-value {
+            color: var(--color-primary);
+            font-weight: bold;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: var(--spacing-xs);
+        }
+        
+        .status-on {
+            background: #0f0;
+            box-shadow: 0 0 10px #0f0;
+        }
+        
+        .status-off {
+            background: #f00;
+            box-shadow: 0 0 10px #f00;
+        }
+        
+        .refresh-info {
+            text-align: center;
+            color: #888;
+            margin-top: var(--spacing-md);
+            font-size: 0.9rem;
+        }
+        
+        .mqtt-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--spacing-lg);
+            padding: var(--spacing-sm);
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--color-primary);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--color-primary);
+            margin-top: var(--spacing-xs);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0f0, #0c0);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="scrollable">
+
+<div id="monitoringContainer" class="page-container">
+    <h1 class="glitch-fast">MONITORING TEMPS REEL</h1>
+    <div class="user-info">
+        Connecte: <span><%= user.username %></span> | 
+        Niveau: <span class="level-badge"><%= user.niveau %></span>
+    </div>
+    
+    <!-- Statut MQTT -->
+    <div class="mqtt-status">
+        <span class="status-indicator" id="mqttIndicator"></span>
+        <span id="mqttStatusText">Vérification connexion MQTT...</span>
+    </div>
+    
+    <!-- Grille des widgets -->
+    <div class="monitoring-grid">
+        <!-- Widget Power Meter -->
+        <div class="monitor-widget">
+            <h3>POWER METER</h3>
+            <div class="data-row">
+                <span class="data-label">Van:</span>
+                <span class="data-value" id="pm-van">--- V</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Vbn:</span>
+                <span class="data-value" id="pm-vbn">--- V</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Vab:</span>
+                <span class="data-value" id="pm-vab">--- V</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Ia:</span>
+                <span class="data-value" id="pm-ia">--- A</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Ib:</span>
+                <span class="data-value" id="pm-ib">--- A</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">KW:</span>
+                <span class="data-value" id="pm-kw">--- W</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">KWh:</span>
+                <span class="data-value" id="pm-kwh">--- Wh</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">FP:</span>
+                <span class="data-value" id="pm-fp">--- %</span>
+            </div>
+        </div>
+        
+        <!-- Widget Panneau RAM -->
+        <div class="monitor-widget">
+            <h3>PANNEAU RAM</h3>
+            <div class="data-row">
+                <span class="data-label">Niveau Grand Bassin (GB):</span>
+                <span class="data-value" id="pr-niveau2">--- %</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="pr-niveau2-bar" style="width: 0%"></div>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Niveau Petit Bassin (PB):</span>
+                <span class="data-value" id="pr-niveau1">--- %</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="pr-niveau1-bar" style="width: 0%"></div>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Température Petit Bassin:</span>
+                <span class="data-value" id="pr-temp1">--- °C</span>
+            </div>
+            <div class="data-row" style="margin-top: 10px; border-top: 1px solid rgba(0, 204, 0, 0.3); padding-top: 10px;">
+                <span class="data-label">Valve 1 (ValveGB):</span>
+                <span class="data-value" id="pr-valve1">--- %</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="pr-valve1-bar" style="width: 0%"></div>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Valve 2 (ValvePB):</span>
+                <span class="data-value" id="pr-valve2">--- %</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="pr-valve2-bar" style="width: 0%"></div>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Valve 3 (ValveEC):</span>
+                <span class="data-value" id="pr-valve3">--- %</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="pr-valve3-bar" style="width: 0%"></div>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Valve 4 (ValveEF):</span>
+                <span class="data-value" id="pr-valve4">--- %</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="pr-valve4-bar" style="width: 0%"></div>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Valve 5 (ValveEEC):</span>
+                <span class="data-value" id="pr-valve5">---</span>
+                <span class="status-indicator" id="pr-valve5-status"></span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Valve 6 (ValveEEF):</span>
+                <span class="data-value" id="pr-valve6">---</span>
+                <span class="status-indicator" id="pr-valve6-status"></span>
+            </div>
+            <div class="data-row" style="margin-top: 10px; border-top: 1px solid rgba(0, 204, 0, 0.3); padding-top: 10px;">
+                <span class="data-label">Pompe:</span>
+                <span class="data-value" id="pr-pompe">---</span>
+                <span class="status-indicator" id="pr-pompe-status"></span>
+            </div>
+        </div>
+        
+        <!-- Widget Balance -->
+        <div class="monitor-widget">
+            <h3>BALANCE</h3>
+            <div class="data-row">
+                <span class="data-label">Poids:</span>
+                <span class="data-value" id="bal-poids">---</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Tare:</span>
+                <span class="data-value" id="bal-tare">---</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Unité:</span>
+                <span class="data-value" id="bal-unite">kg</span>
+            </div>
+        </div>
+        
+        <!-- Widget Granudoseur -->
+        <div class="monitor-widget">
+            <h3>GRANUDOSEUR</h3>
+            <div class="data-row">
+                <span class="data-label">Moteur A:</span>
+                <span class="data-value" id="mel-motA">---</span>
+                <span class="status-indicator" id="mel-motA-status"></span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Moteur B:</span>
+                <span class="data-value" id="mel-motB">---</span>
+                <span class="status-indicator" id="mel-motB-status"></span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Moteur C:</span>
+                <span class="data-value" id="mel-motC">---</span>
+                <span class="status-indicator" id="mel-motC-status"></span>
+            </div>
+            <div class="data-row" style="margin-top: 10px; border-top: 1px solid rgba(0, 204, 0, 0.3); padding-top: 10px;">
+                <span class="data-label">Statut recette:</span>
+                <span class="data-value" id="mel-recette">---</span>
+            </div>
+        </div>
+        
+        <!-- Widget Systeme d'Aspiration -->
+        <div class="monitor-widget">
+            <h3>SYSTEME D'ASPIRATION</h3>
+            <div class="data-row">
+                <span class="data-label">Niveau Ingredient A:</span>
+                <span class="data-value" id="asp-niva">--- %</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="asp-niva-bar" style="width: 0%"></div>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Niveau Ingredient B:</span>
+                <span class="data-value" id="asp-nivb">--- %</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="asp-nivb-bar" style="width: 0%"></div>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Niveau Ingredient C:</span>
+                <span class="data-value" id="asp-nivc">--- %</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="asp-nivc-bar" style="width: 0%"></div>
+            </div>
+            <div class="data-row" style="margin-top: 10px; border-top: 1px solid rgba(0, 204, 0, 0.3); padding-top: 10px;">
+                <span class="data-label">Sequence aspiration:</span>
+                <span class="data-value" id="asp-sequence">---</span>
+            </div>
+        </div>
+        
+        <!-- Widget Valves de Purge -->
+        <div class="monitor-widget">
+            <h3>VALVES DE PURGE</h3>
+            <div class="data-row">
+                <span class="data-label">Ouverture Petit Bassin:</span>
+                <span class="data-value" id="vp-pb">--- %</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="vp-pb-bar" style="width: 0%"></div>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Ouverture Gros Bassin:</span>
+                <span class="data-value" id="vp-gb">--- %</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="vp-gb-bar" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="refresh-info">
+        Actualisation automatique toutes les 2 secondes | Derniere mise a jour: <span id="lastUpdate">---</span>
+    </div>
+    
+    <div style="text-align: center; margin-top: var(--spacing-lg);">
+        <a href="/dashboard" class="btn-control" style="display: inline-block; padding: 12px 30px; text-decoration: none;">
+            [ RETOUR DASHBOARD ]
+        </a>
+    </div>
+</div>
+
+<script src="/scripts/monitoring.js"></script>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

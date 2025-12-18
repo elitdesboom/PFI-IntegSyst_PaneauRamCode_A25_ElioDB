@@ -1,0 +1,141 @@
+﻿/**
+ * @file     bordTerminal.css
+ * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+ * @version  2.0
+ * @date     29/11/2025
+ * @brief    PFI - Panneau RAM - Styles pour les terminaux CRT
+ */
+
+body, html {
+    overflow: hidden;
+}
+
+#crt {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    padding: var(--spacing-xxl);
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: auto 300px 1fr;
+    gap: var(--spacing-md);
+    border: 25px solid #000000;
+    border-radius: var(--spacing-xxl);
+    box-shadow: 
+        inset 0 0 80px rgba(0,0,0,0.95), 
+        0 0 20px rgba(0,0,0,0.8),
+        0 0 40px rgba(var(--color-primary-rgb), 0.15),
+        inset 0 0 5px rgba(var(--color-primary-rgb), 0.1);
+    z-index: 100;
+}
+
+#crt::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15), rgba(0,0,0,0.15) 1px, transparent 1px, transparent 2px);
+    pointer-events: none;
+    z-index: 10;
+}
+
+#headerBlock {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    background: rgba(0, 0, 0, 0.85);
+    border: 3px solid var(--color-primary);
+    box-shadow: var(--shadow-glow-md);
+    padding: var(--spacing-md) var(--spacing-lg);
+    font-size: var(--font-size-xl);
+    font-weight: bold;
+    text-shadow: var(--shadow-text-md);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    letter-spacing: 2px;
+}
+
+#headerBlock .level-badge {
+    font-size: var(--font-size-md);
+    opacity: 0.8;
+    letter-spacing: 1px;
+}
+
+#cameraBlock {
+    grid-column: 1;
+    grid-row: 2;
+    background: var(--bg-semi);
+    border: 3px solid var(--color-primary);
+    padding: var(--spacing-sm);
+    display: none;
+    z-index: 1;
+    overflow: hidden;
+}
+
+#cameraBlock.active { display: block; }
+
+#cameraBlock h3 {
+    margin: 0 0 var(--spacing-sm) 0;
+    text-shadow: var(--shadow-text-md);
+    z-index: 11;
+    position: relative;
+}
+
+#cameraOverlay {
+    width: 100%;
+    height: calc(100% - 40px);
+    object-fit: cover;
+    background: var(--color-background);
+}
+
+#statusBlock {
+    grid-column: 2;
+    grid-row: 2;
+    background: var(--bg-semi);
+    border: 3px solid var(--color-primary);
+    box-shadow: var(--shadow-glow-md);
+    padding: var(--spacing-md);
+    font-size: 12px;
+    overflow-y: auto;
+    display: none;
+    z-index: 1;
+    max-height: 600px;
+    min-width: 400px;
+}
+
+#statusBlock.active { display: block; }
+
+#terminalContainer {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    background: rgba(0, 0, 0, 0.6);
+    border: 3px solid var(--color-primary);
+    box-shadow: var(--shadow-glow-md);
+    padding: var(--spacing-sm);
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 1;
+}
+
+#terminal {
+    width: 100%;
+    min-height: 100%;
+}
+
+#crt:not(:has(.active)) #terminalContainer {
+    grid-row: 2 / -1;
+}
+
+.xterm-cursor {
+    background-color: var(--color-primary) !important;
+}
+
+footer {
+    display: none;
+}

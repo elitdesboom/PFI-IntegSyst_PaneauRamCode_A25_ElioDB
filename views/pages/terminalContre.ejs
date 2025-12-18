@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!--
+/**
+  * @file     terminalContre.ejs
+  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+  * @version  1.0
+  * @date     18/11/2025
+  * @brief    PFI - Panneau RAM - Terminal CONTREMAÎTRE (Niveau 3 - + Alarmes + Réglages)
+  */
+-->
+<html lang="fr">
+<head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+    <link rel="stylesheet" href="/css/bordTerminal..css">
+</head>
+<body>
+
+<div id="crt">
+  <!-- Header permanent -->
+  <div id="headerBlock"></div>
+  
+  <!-- Bloc caméra -->
+  <div id="cameraBlock">
+    <h3>CAMÉRA EN DIRECT</h3>
+    <video id="cameraOverlay" autoplay></video>
+  </div>
+  
+  <!-- Bloc status -->
+  <div id="statusBlock">
+    <div id="statusContent"></div>
+  </div>
+  
+  <!-- Terminal -->
+  <div id="terminalContainer">
+    <div id="terminal"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+<script src="/sons/keyboard-sounds.js"></script>
+<script src="/scripts/terminal-commands.js"></script>
+<script src="/scripts/terminal-base.js"></script>
+<script>
+setupCompleteTerminal(<%= user.niveau %>, '<%= user.username %>', 'contremaitre@ram:~# ');
+</script>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

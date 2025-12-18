@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+/**
+  * @file     terminalinvite.ejs
+  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+  * @version  1.0
+  * @date     18/11/2025
+  * @brief    PFI - Panneau RAM - Terminal INVITÉ (Niveau 1 - Consultation uniquement)
+  */
+-->
+<html lang="fr">
+<head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+    <link rel="stylesheet" href="/css/bordTerminal..css">
+</head>
+<body>
+
+<div id="crt">
+  <!-- Header permanent -->
+  <div id="headerBlock"></div>
+  
+  <!-- Bloc caméra désactivé pour invité -->
+  <div id="cameraBlock">
+    <h3>CAMÉRA EN DIRECT</h3>
+    <video id="cameraOverlay" autoplay></video>
+  </div>
+  
+  <!-- Bloc status en haut à droite -->
+  <div id="statusBlock" class="active">
+    <div id="statusContent">
+      <h3 style="color: #ff0;">MODE INVITÉ</h3>
+      <div style="color: #0f0; text-shadow: 0 0 5px #0f0; line-height: 1.8;">
+        <p style="color: #ff0;">Accès limité en consultation uniquement.</p>
+        <p>Les commandes de contrôle ne sont pas accessibles.</p>
+        <br>
+        <strong>ÉTAT SYSTÈME</strong><br>
+        Valve 1: <span id="v1-status">0%</span><br>
+        Valve 2: <span id="v2-status">0%</span><br>
+        Pompe 1: <span id="p1-status">0%</span><br>
+        Pompe 2: <span id="p2-status">0%</span><br>
+        <br>
+        <strong>BASSINS</strong><br>
+        Bassin 1: <span id="b1-level">45%</span><br>
+        Bassin 2: <span id="b2-level">78%</span><br>
+        <br>
+        <strong>MESURES</strong><br>
+        Température: <span id="temp">22°C</span><br>
+        Pression: <span id="pressure">1.2 bar</span><br>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Terminal en bas -->
+  <div id="terminalContainer">
+    <div id="terminal"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+<script src="/sons/keyboard-sounds.js"></script>
+<script src="/scripts/terminal-commands.js"></script>
+<script src="/scripts/terminal-base.js"></script>
+<script>
+setupCompleteTerminal(<%= user.niveau %>, '<%= user.username %>', 'invite@ram:~$ ');
+</script>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<!--
+/**
+  * @file     dashboard.ejs
+  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+  * @version  3.0
+  * @date     13/12/2025
+  * @brief    PFI - Panneau RAM - Tableau de bord avec monitoring temps réel
+  * @details  Visualisation et contrôle des 6 unités MQTT + auto-refresh
+  */
+-->
+<html lang="fr">
+<head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <title>Panneau RAM - Tableau de bord</title>
+    <style>
+        .monitoring-section {
+            margin-top: var(--spacing-xl);
+            padding: var(--spacing-lg);
+            background: rgba(0, 20, 0, 0.6);
+            border: 2px solid var(--color-primary);
+            box-shadow: 0 0 20px rgba(0, 204, 0, 0.3);
+        }
+        
+        .monitoring-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-md);
+        }
+        
+        .monitor-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--color-primary);
+            padding: var(--spacing-md);
+            box-shadow: 0 0 10px rgba(0, 204, 0, 0.2);
+        }
+        
+        .monitor-card h4 {
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-sm);
+            font-size: 1.1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 204, 0, 0.3);
+            padding-bottom: var(--spacing-xs);
+        }
+        
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 0.9rem;
+        }
+        
+        .data-label {
+            color: #fff;
+        }
+        
+        .data-value {
+            color: var(--color-primary);
+            font-weight: bold;
+        }
+        
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-on {
+            background: #0f0;
+            box-shadow: 0 0 8px #0f0;
+        }
+        
+        .status-off {
+            background: #f00;
+            box-shadow: 0 0 8px #f00;
+        }
+        
+        .progress-mini {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--color-primary);
+            margin-top: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-mini-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0f0, #0c0);
+            transition: width 0.3s ease;
+        }
+        
+        .control-group {
+            margin-top: var(--spacing-md);
+            padding: var(--spacing-sm);
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 204, 0, 0.3);
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-xs);
+        }
+        
+        .btn-control {
+            flex: 1;
+            padding: 8px;
+            background: rgba(0, 204, 0, 0.2);
+            border: 1px solid var(--color-primary);
+            color: var(--color-primary);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+        }
+        
+        .btn-control:hover {
+            background: rgba(0, 204, 0, 0.4);
+            box-shadow: 0 0 10px rgba(0, 204, 0, 0.5);
+        }
+        
+        .btn-control.active {
+            background: rgba(0, 204, 0, 0.6);
+            box-shadow: 0 0 15px rgba(0, 204, 0, 0.7);
+        }
+        
+        .mqtt-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-xs);
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--color-primary);
+            margin-bottom: var(--spacing-md);
+            font-size: 0.9rem;
+        }
+        
+        .refresh-time {
+            text-align: center;
+            color: #fff;
+            font-size: 0.8rem;
+            margin-top: var(--spacing-xs);
+        }
+        
+        .pumps-control {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-sm);
+        }
+    </style>
+</head>
+<body class="scrollable">
+
+<div id="dashboardContainer" class="page-container">
+    <h1 class="glitch-fast">PANNEAU RAM - SUPERVISEUR</h1>
+    <div class="user-info">
+        <p>Connecté en tant que: <strong><%= user.username %></strong></p>
+        <div class="niveau-badge">
+            <% 
+            const niveaux = ['INVITÉ', 'OPÉRATEUR', 'CONTREMAITRE', 'ADMINISTRATEUR'];
+            %>
+            Niveau <%= user.niveau %> - <%= niveaux[user.niveau - 1] %>
+        </div>
+    </div>
+    
+    <!-- Indicateur MQTT -->
+    <div class="mqtt-indicator">
+        <span class="status-dot" id="mqttDot"></span>
+        <span id="mqttStatus">Vérification MQTT...</span>
+    </div>
+    
+    <!-- Section monitoring supprimée - utilisez /monitoring pour visualisation temps réel -->
+    
+    <% if (permissions.commandes) { %>
+    <!-- SECTION CONTRÔLES (Niveau 2+) -->
+    <div class="monitoring-section" style="margin-top: var(--spacing-lg);">
+        <h3 style="text-align: center; margin-bottom: var(--spacing-md);">CONTRÔLES SYSTÈME</h3>
+        
+        <div class="monitoring-grid">
+            <!-- Contrôle Valves Panneau RAM -->
+            <div class="control-group">
+                <h4>Valves Panneau RAM</h4>
+                <!-- Valves proportionnelles (0-100%) -->
+                <div style="margin: 8px 0;">
+                    <label style="font-size: 0.85rem; color: #fff;">ValveGB (Gros Bassin): <span id="valveGBVal">0</span>%</label>
+                    <input type="range" id="valveGB" min="0" max="100" value="0" class="slider" style="width: 100%;">
+                </div>
+                <div style="margin: 8px 0;">
+                    <label style="font-size: 0.85rem; color: #fff;">ValvePB (Petit Bassin): <span id="valvePBVal">0</span>%</label>
+                    <input type="range" id="valvePB" min="0" max="100" value="0" class="slider" style="width: 100%;">
+                </div>
+                <div style="margin: 8px 0;">
+                    <label style="font-size: 0.85rem; color: #fff;">ValveEC (Eau Chaude): <span id="valveECVal">0</span>%</label>
+                    <input type="range" id="valveEC" min="0" max="100" value="0" class="slider" style="width: 100%;">
+                </div>
+                <div style="margin: 8px 0;">
+                    <label style="font-size: 0.85rem; color: #fff;">ValveEF (Eau Froide): <span id="valveEFVal">0</span>%</label>
+                    <input type="range" id="valveEF" min="0" max="100" value="0" class="slider" style="width: 100%;">
+                </div>
+                <!-- Valves tout ou rien (ON/OFF) -->
+                <div style="margin: 12px 0;">
+                    <p style="font-size: 0.85rem; margin-bottom: 5px;">ValveEEC (Evacuation Eau Chaude)</p>
+                    <div class="control-buttons">
+                        <button class="btn-control" onclick="controlValveOnOff('ValveEEC', 'on')">ON</button>
+                        <button class="btn-control" onclick="controlValveOnOff('ValveEEC', 'off')">OFF</button>
+                    </div>
+                </div>
+                <div style="margin: 12px 0;">
+                    <p style="font-size: 0.85rem; margin-bottom: 5px;">ValveEEF (Evacuation Eau Froide)</p>
+                    <div class="control-buttons">
+                        <button class="btn-control" onclick="controlValveOnOff('ValveEEF', 'on')">ON</button>
+                        <button class="btn-control" onclick="controlValveOnOff('ValveEEF', 'off')">OFF</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contrôle Pompe -->
+            <div class="control-group">
+                <h4>Pompe Panneau RAM</h4>
+                <div class="control-buttons">
+                    <button class="btn-control" onclick="controlPump('on')">ON</button>
+                    <button class="btn-control" onclick="controlPump('off')">OFF</button>
+                </div>
+            </div>
+            
+            <!-- Contrôle Mélangeur (Mode Manuel) -->
+            <div class="control-group">
+                <h4>Mélangeur</h4>
+                <div style="margin: 8px 0;">
+                    <p style="font-size: 0.85rem; margin-bottom: 5px;">Moteur A</p>
+                    <div class="control-buttons">
+                        <button class="btn-control" onclick="controlMoteur('motA', 'on')">ON</button>
+                        <button class="btn-control" onclick="controlMoteur('motA', 'off')">OFF</button>
+                    </div>
+                </div>
+                <div style="margin: 8px 0;">
+                    <p style="font-size: 0.85rem; margin-bottom: 5px;">Moteur B</p>
+                    <div class="control-buttons">
+                        <button class="btn-control" onclick="controlMoteur('motB', 'on')">ON</button>
+                        <button class="btn-control" onclick="controlMoteur('motB', 'off')">OFF</button>
+                    </div>
+                </div>
+                <div style="margin: 8px 0;">
+                    <p style="font-size: 0.85rem; margin-bottom: 5px;">Moteur C</p>
+                    <div class="control-buttons">
+                        <button class="btn-control" onclick="controlMoteur('motC', 'on')">ON</button>
+                        <button class="btn-control" onclick="controlMoteur('motC', 'off')">OFF</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contrôle Aspirateur -->
+            <div class="control-group">
+                <h4>Systeme d'Aspiration (Force)</h4>
+                <div class="control-buttons">
+                    <button class="btn-control" onclick="controlAspiration('GO')">DEMARRER (GO)</button>
+                    <button class="btn-control" onclick="controlAspiration('STOP')">ARRETER (STOP)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+    
+    <!-- CAMERA SECTION (Toggle) -->
+    <% if (permissions.camera) { %>
+    <div id="cameraSection" class="monitoring-section" style="display: none; margin-top: var(--spacing-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md);">
+            <h3>FLUX VIDEO EN DIRECT - PANNEAU RAM</h3>
+            <button onclick="toggleCamera()" class="btn-control" style="width: auto; padding: 4px 12px; font-size: 0.75rem;">FERMER</button>
+        </div>
+        <div style="text-align: center; background: #000; padding: var(--spacing-md); border: 2px solid var(--color-primary);">
+            <img id="cameraStream" 
+                 src="" 
+                 alt="Flux caméra"
+                 style="max-width: 100%; height: auto; border: 1px solid var(--color-primary); display: none;">
+            <p id="cameraLoading" style="color: var(--color-warning); padding: 40px;">
+                Chargement du flux vidéo...
+            </p>
+            <p id="cameraError" style="color: var(--color-error); padding: 40px; display: none;">
+                Impossible de charger le flux vidéo. Vérifiez que la caméra est accessible.
+            </p>
+        </div>
+    </div>
+    <% } %>
+    
+    <!-- MENU NAVIGATION -->
+    <div class="menu-grid" style="margin-top: var(--spacing-xl);">
+        <a href="/monitoring" class="menu-item" style="border: 3px solid var(--color-primary); box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);">
+            <h3>MONITORING TEMPS REEL</h3>
+            <p>Visualisation temps reel avec barres et jauges</p>
+        </a>
+        
+        <% if (permissions.camera) { %>
+        <div class="menu-item" onclick="toggleCamera()" style="cursor: pointer;">
+            <h3>CAMERA PANNEAU RAM</h3>
+            <p id="cameraStatus">Cliquez pour afficher/masquer le flux video</p>
+        </div>
+        <% } %>
+        
+        <a href="/terminal" class="menu-item">
+            <h3>TERMINAL DE CONTROLE</h3>
+            <p>Interface de commande en ligne pour controler le systeme</p>
+        </a>
+        
+        <% if (permissions.commandes) { %>
+        <a href="/recettes" class="menu-item">
+            <h3>GESTION DES RECETTES</h3>
+            <p>Creer et executer des recettes avec 3 ingredients</p>
+        </a>
+        <% } %>
+        
+        <% if (permissions.alarmes) { %>
+        <a href="/alarmes" class="menu-item">
+            <h3>GESTION DES ALARMES</h3>
+            <p>Consulter et reconnaitre les alarmes du systeme</p>
+        </a>
+        
+        <a href="/reglages" class="menu-item">
+            <h3>REGLAGES SYSTEME</h3>
+            <p>Configurer les niveaux d'alarme et parametres</p>
+        </a>
+        
+        <a href="/rapports" class="menu-item">
+            <h3>RAPPORTS UTILISATEURS</h3>
+            <p>Generer des rapports d'activite et exporter en CSV</p>
+        </a>
+        <% } %>
+        
+        <% if (permissions.journal) { %>
+        <a href="/journal" class="menu-item">
+            <h3>JOURNAL D'EVENEMENTS</h3>
+            <p>Consulter et exporter l'historique des commandes et alarmes</p>
+        </a>
+        <% } %>
+        
+        <% if (permissions.profils) { %>
+        <a href="/profils" class="menu-item">
+            <h3>GESTION DES PROFILS</h3>
+            <p>Creer, modifier et supprimer des utilisateurs</p>
+        </a>
+        <% } %>
+        
+        <a href="/mentionslegales" class="menu-item">
+            <h3>MENTIONS LEGALES</h3>
+            <p>Consulter les conditions d'utilisation du systeme</p>
+        </a>
+    </div>
+    
+    <form action="/logout" method="POST" style="margin-top: var(--spacing-xl);">
+        <button type="submit" class="btn-danger logout-btn">[ DÉCONNEXION ]</button>
+    </form>
+</div>
+
+<script src="/scripts/api-utils.js"></script>
+<script src="/scripts/dashboard.js"></script>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

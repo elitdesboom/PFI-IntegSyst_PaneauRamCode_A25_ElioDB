@@ -1,0 +1,33 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="/css/login.css">
+    <title>Panneau RAM - Connexion</title>
+</head>
+<body>
+<div id="loginContainer" class="container-neon">
+    <h1 class="glitch">PANNEAU RAM</h1>
+    <div class="subtitle">SYSTÈME D'AUTHENTIFICATION v2.0</div>
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="error-message">ERREUR: <%= error %></div>
+    <% } %>
+    <form action="/login" method="POST">
+        <div class="form-group">
+            <label for="username">IDENTIFIANT</label>
+            <input type="text" id="username" name="username" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+            <label for="password">MOT DE PASSE</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary">[ CONNEXION ]</button>
+    </form>
+    <div class="footer-link">
+        <a href="/mentionslegales">Mentions Légales</a>
+    </div>
+    <br>
+    <%- include('../partials/footer') %>
+</div>
+</body>
+</html>

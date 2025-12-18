@@ -1,0 +1,87 @@
+/**
+ * @file     animations.css
+ * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+ * @version  1.0
+ * @date     29/11/2025
+ * @brief    PFI - Panneau RAM - Animations CSS globales
+ */
+
+/* Animation glitch pour les titres */
+@keyframes glitch {
+    0%, 100% { 
+        transform: translate(0);
+        text-shadow: var(--shadow-text-lg);
+    }
+    14% { 
+        transform: translate(-2px, 2px);
+        text-shadow: 2px 0 var(--color-error), -2px 0 var(--color-info);
+    }
+}
+
+.glitch { 
+    animation: glitch 5s infinite; 
+}
+
+.glitch-fast {
+    animation: glitch 3s infinite;
+}
+
+/* Animation de flicker pour effets CRT */
+@keyframes flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: var(--opacity-dim); }
+}
+
+.flicker { 
+    animation: flicker var(--transition-fast) infinite; 
+}
+
+/* Animation de pulsation pour les erreurs */
+@keyframes errorPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: var(--opacity-dim); }
+}
+
+.pulse-error {
+    animation: errorPulse 2s infinite;
+}
+
+/* Animation de glow */
+@keyframes glow {
+    0%, 100% {
+        box-shadow: var(--shadow-glow-md);
+    }
+    50% {
+        box-shadow: var(--shadow-glow-xl);
+    }
+}
+
+.glow {
+    animation: glow 2s infinite;
+}
+
+/* Animation de scanline */
+@keyframes scanline {
+    0% {
+        transform: translateY(-100%);
+    }
+    100% {
+        transform: translateY(100vh);
+    }
+}
+
+/* Effet de fade-in */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn var(--transition-normal) ease-out;
+}

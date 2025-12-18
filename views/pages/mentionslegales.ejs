@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--
+/**
+  * @file     mentionslegales.ejs
+  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+  * @version  1
+  * @date     17/11/2025
+  * @brief    Intégration systèmes et interfaces - Page de mentions légales
+  */
+-->
+
+<html lang="fr">
+  <head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="/css/mentionslegales.css">
+    <title>Panneau RAM - Mentions Légales</title>
+  </head>
+
+  <body>
+    <div id="legalContainer">
+      <h1 class="glitch-text">MENTIONS LEGALES</h1>
+      <h2>PANNEAU RAM - SYSTÈME DE CONTRÔLE</h2>
+      
+      <div class="warning">
+        ACCÈS RESTREINT - PERSONNEL AUTORISÉ UNIQUEMENT
+      </div>
+      
+      <div class="section">
+        <h3>ACCORD DE CONFIDENTIALITÉ</h3>
+        <p>
+          En accédant à ce système de contrôle, vous reconnaissez et acceptez que toutes vos actions 
+          sont surveillées, enregistrées et peuvent être utilisées contre vous en cas de non-conformité 
+          aux protocoles établis par la Compagnie.
+        </p>
+        <p>
+          L'utilisation de ce terminal implique votre consentement total et irrévocable aux conditions 
+          suivantes, sans possibilité de recours ou de contestation ultérieure.
+        </p>
+      </div>
+      
+      <div class="section">
+        <h3>RESPONSABILITÉS DE L'OPÉRATEUR</h3>
+        <p>
+          ● Vous êtes personnellement responsable de toute défaillance du système.<br>
+          ● La Compagnie se dégage de toute responsabilité en cas d'incident.<br>
+          ● Toute tentative de sabotage sera punie selon le Code Pénal Corporatif.
+        </p>
+      </div>
+      
+      <div class="section">
+        <h3>CLAUSE DE NON-RESPONSABILITÉ</h3>
+        <p>
+          La Compagnie ne garantit aucunement le bon fonctionnement de ce système. 
+          En cas de panne ou d'incident, l'opérateur reconnaît que la Compagnie n'est 
+          en aucun cas responsable.
+        </p>
+        <p class="warning">
+          "La Compagnie a toujours raison. L'employé a toujours tort."<br>
+          - Article 1, Charte de l'Employé Modèle
+        </p>
+      </div>
+      
+      <div class="contact-info">
+        <h3>CONTACT DU RESPONSABLE</h3>
+        <p><strong>Nom:</strong> Éliott Desbordes-Boom</p>
+        <p><strong>Matricule:</strong> 202257861</p>
+        <p><strong>Email:</strong> eliottDBoom@monemail.com</p>
+        <p><strong>Téléphone d'urgence:</strong> 244-523-8191</p>
+      </div>
+      
+      <div class="section" style="text-align: center; margin-top: 40px;">
+        <p class="warning">
+          EN CONTINUANT, VOUS ACCEPTEZ CES CONDITIONS
+        </p>
+        <a href="/dashboard" style="display: inline-block; background: rgba(0,255,0,0.2); padding: 15px 30px; border: 2px solid #0f0; margin-top: 20px; font-size: 18px;">
+          RETOUR AU DASHBOARD
+        </a>
+      </div>
+    </div>
+    
+    <%- include('../partials/footer') %>
+  </body>
+</html>

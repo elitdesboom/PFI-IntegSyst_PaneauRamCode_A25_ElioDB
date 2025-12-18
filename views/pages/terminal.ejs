@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!--
+/**
+  * @file     terminal.ejs
+  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+  * @version  2.0
+  * @date     05/12/2025
+  * @brief    PFI - Panneau RAM - Terminal unifié (tous niveaux)
+  * @details  Remplace terminalinvite.ejs, terminalOp.ejs, terminalContre.ejs, terminalAdmin.ejs
+  */
+-->
+<html lang="fr">
+<head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+    <link rel="stylesheet" href="/css/bordTerminal..css">
+    <title>Panneau RAM - Terminal</title>
+</head>
+<body>
+
+<div id="crt">
+  <!-- Header permanent -->
+  <div id="headerBlock"></div>
+  
+  <!-- Panneau caméra (Niveau 2+) -->
+  <div id="cameraBlock">
+    <h3>SURVEILLANCE CAMERA</h3>
+    <div id="cameraOverlay">
+      <img id="cameraStream" src="" alt="Flux caméra" style="display:none; width:100%; height:100%; object-fit:cover;">
+      <p id="cameraPlaceholder">CAMERA EN ATTENTE...</p>
+      <p id="cameraStatus">Flux vidéo désactivé</p>
+    </div>
+  </div>
+  
+  <!-- Panneau de status (Tous niveaux) -->
+  <div id="statusBlock">
+    <div id="statusContent"></div>
+  </div>
+  
+  <!-- Terminal principal -->
+  <div id="terminalContainer">
+    <div id="terminal"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+<script src="/sons/keyboard-sounds.js"></script>
+<script src="/scripts/terminal-commands.js"></script>
+<script src="/scripts/terminal-base.js"></script>
+<script>
+// Configuration du prompt selon le niveau
+const prompts = {
+  1: 'invite@ram:~$ ',
+  2: 'operateur@ram:~$ ',
+  3: 'contremaitre@ram:~# ',
+  4: 'admin@ram:~# '
+};
+setupCompleteTerminal(<%= user.niveau %>, '<%= user.username %>', prompts[<%= user.niveau %>]);
+
+// Gestion du flux caméra
+const cameraBlock = document.getElementById('cameraBlock');
+const cameraStream = document.getElementById('cameraStream');
+const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+const cameraStatus = document.getElementById('cameraStatus');
+let cameraActive = false;
+
+// Fonction pour activer le flux caméra
+function activateCameraStream() {
+  if (!cameraActive) {
+    // Tenter flux MJPEG direct
+    cameraStream.src = '/api/camera/stream';
+    cameraStream.style.display = 'block';
+    cameraPlaceholder.style.display = 'none';
+    cameraStatus.textContent = 'Flux vidéo actif';
+    cameraActive = true;
+    
+    // Fallback: snapshot MQTT si flux direct échoue
+    cameraStream.onerror = function() {
+      console.log('Flux direct indisponible, utilisation snapshots MQTT');
+      startMQTTSnapshotLoop();
+    };
+  }
+}
+
+// Fonction pour désactiver le flux caméra
+function deactivateCameraStream() {
+  if (cameraActive) {
+    cameraStream.src = '';
+    cameraStream.style.display = 'none';
+    cameraPlaceholder.style.display = 'block';
+    cameraStatus.textContent = 'Flux vidéo désactivé';
+    cameraActive = false;
+    
+    if (window.snapshotInterval) {
+      clearInterval(window.snapshotInterval);
+    }
+  }
+}
+
+// Boucle de rafraîchissement snapshots MQTT (fallback)
+function startMQTTSnapshotLoop() {
+  window.snapshotInterval = setInterval(() => {
+    fetch('/api/camera/mqtt-snapshot')
+      .then(res => res.blob())
+      .then(blob => {
+        const url = URL.createObjectURL(blob);
+        cameraStream.src = url;
+        cameraStream.style.display = 'block';
+        cameraPlaceholder.style.display = 'none';
+        cameraStatus.textContent = 'Snapshots MQTT (1 fps)';
+      })
+      .catch(err => {
+        console.error('Erreur snapshot MQTT:', err);
+      });
+  }, 1000); // 1 image par seconde
+}
+
+// Export des fonctions pour terminal-commands.js
+window.activateCameraStream = activateCameraStream;
+window.deactivateCameraStream = deactivateCameraStream;
+</script>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

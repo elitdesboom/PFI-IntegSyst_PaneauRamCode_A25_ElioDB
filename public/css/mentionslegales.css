@@ -1,0 +1,54 @@
+/**
+ * @file     mentionslegales.css
+ * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+ * @version  2.0
+ * @date     29/11/2025
+ * @brief    PFI - Panneau RAM - Styles pour la page de mentions légales
+ */
+
+body {
+    overflow-y: auto;
+}
+
+#legalContainer {
+    max-width: 900px;
+    margin: 50px auto 100px auto;
+    background: var(--bg-container);
+    box-shadow: var(--shadow-glow-xl);
+    padding: var(--spacing-xxl);
+    position: relative;
+    z-index: 100;
+    clip-path: polygon(
+        0 3%, 3% 0, 97% 0, 100% 3%,
+        100% 97%, 97% 100%, 3% 100%, 0 97%
+    );
+}
+
+h1, h2 {
+    text-align: center;
+}
+
+.warning {
+    color: var(--color-error);
+    text-shadow: 0 0 10px var(--color-error);
+    font-weight: bold;
+    text-align: center;
+    margin: var(--spacing-lg) 0;
+    font-size: var(--font-size-xl);
+}
+
+.section {
+    margin: var(--spacing-xl) 0;
+    line-height: 1.8;
+}
+
+.contact-info {
+    background: rgba(var(--color-primary-rgb), 0.1);
+    padding: var(--spacing-lg);
+    border-left: 3px solid var(--color-primary);
+    margin: var(--spacing-lg) 0;
+}
+
+.glitch-text {
+    animation: glitch 5s infinite;
+}

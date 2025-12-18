@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<!--
+/**
+  * @file     profils.ejs
+  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+  * @version  1.0
+  * @date     29/11/2025
+  * @brief    PFI - Panneau RAM - Page de gestion des profils utilisateurs
+  */
+-->
+<html lang="fr">
+<head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="/css/profils.css">
+    <title>Panneau RAM - Profils</title>
+</head>
+<body class="scrollable">
+
+<div id="profilsContainer" class="page-container">
+    <h1 class="glitch-fast">GESTION DES PROFILS</h1>
+    <div class="user-info">
+        <p>Connecté en tant que: <strong><%= user.username %></strong></p>
+    </div>
+    <!-- Bouton pour ajouter un utilisateur -->
+    <div class="actions-bar">
+        <button class="btn-primary" onclick="openCreateModal()">[ + AJOUTER UN UTILISATEUR ]</button>
+        <a href="/dashboard" class="btn-secondary">[ RETOUR AU DASHBOARD ]</a>
+    </div>
+    
+    <!-- Tableau des utilisateurs -->
+    <div class="table-container">
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>UTILISATEUR</th>
+                    <th>NIVEAU</th>
+                    <th>DESCRIPTION</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (utilisateurs && utilisateurs.length > 0) { %>
+                    <% utilisateurs.forEach(u => { %>
+                        <tr data-niveau="<%= u.NivAcces %>">
+                            <td><%= u.ID %></td>
+                            <td class="username" style="color: #00ff00 !important; text-shadow: 0 0 5px rgba(0,255,0,0.5) !important;"><%= u.Nom %></td>
+                            <td>
+                                <span class="niveau-badge niveau-<%= u.NivAcces %>">
+                                    <%= u.niveauTexte %> (<%= u.NivAcces %>)
+                                </span>
+                            </td>
+                            <td><%= u.TxtPerm || '-' %></td>
+                            <td class="actions">
+                                <button class="btn-edit" onclick="openEditModal(<%= u.ID %>, '<%= u.Nom.replace(/'/g, `\\'`) %>', <%= u.NivAcces %>, '<%= (u.TxtPerm || '').replace(/'/g, `\\'`) %>')">
+                                    MODIFIER
+                                </button>
+                                <% if (u.ID !== user.id) { %>
+                                    <button class="btn-delete" onclick="deleteProfil(<%= u.ID %>, '<%= u.Nom.replace(/'/g, `\\'`) %>')">
+                                        SUPPRIMER
+                                    </button>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }); %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="5" style="text-align: center;">Aucun utilisateur trouvé</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal pour créer un utilisateur -->
+<div id="createModal" class="modal">
+    <div class="modal-content">
+        <h2>CRÉER UN UTILISATEUR</h2>
+        <form id="createForm">
+            <div class="form-group">
+                <label for="create-username">Nom d'utilisateur</label>
+                <input type="text" id="create-username" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="create-password">Mot de passe</label> 
+                <input type="password" id="create-password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label for="create-niveau">Niveau d'accès</label>
+                <select id="create-niveau" name="niveau" required>
+                    <option value="1">1 - Invité</option>
+                    <option value="2">2 - Opérateur</option>
+                    <option value="3">3 - Contremaître</option>
+                    <option value="4">4 - Administrateur</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="create-txtperm">Description (optionnel)</label>
+                <input type="text" id="create-txtperm" name="txtperm">
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn-primary">CRÉER</button>
+                <button type="button" class="btn-secondary" onclick="closeCreateModal()">ANNULER</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal pour modifier un utilisateur -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <h2>MODIFIER UN UTILISATEUR</h2>
+        <form id="editForm">
+            <input type="hidden" id="edit-id" name="id">
+            <div class="form-group">
+                <label for="edit-username">Nom d'utilisateur</label>
+                <input type="text" id="edit-username" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-password">Nouveau mot de passe (laisser vide pour ne pas changer)</label>
+                <input type="password" id="edit-password" name="password">
+            </div>
+            <div class="form-group">
+                <label for="edit-niveau">Niveau d'accès</label>
+                <select id="edit-niveau" name="niveau" required>
+                    <option value="1">1 - Invité</option>
+                    <option value="2">2 - Opérateur</option>
+                    <option value="3">3 - Contremaître</option>
+                    <option value="4">4 - Administrateur</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="edit-txtperm">Description (optionnel)</label>
+                <input type="text" id="edit-txtperm" name="txtperm">
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn-primary">ENREGISTRER</button>
+                <button type="button" class="btn-secondary" onclick="closeEditModal()">ANNULER</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Gestion du modal de création
+function openCreateModal() {
+    document.getElementById('createModal').style.display = 'flex';
+}
+
+function closeCreateModal() {
+    document.getElementById('createModal').style.display = 'none';
+    document.getElementById('createForm').reset();
+}
+
+// Gestion du modal d'édition
+function openEditModal(id, username, niveau, txtperm) {
+    document.getElementById('edit-id').value = id;
+    document.getElementById('edit-username').value = username;
+    document.getElementById('edit-niveau').value = niveau;
+    document.getElementById('edit-txtperm').value = txtperm;
+    document.getElementById('editModal').style.display = 'flex';
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+    document.getElementById('editForm').reset();
+}
+
+// Soumettre le formulaire de création
+document.getElementById('createForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = {
+        username: document.getElementById('create-username').value,
+        password: document.getElementById('create-password').value,
+        niveau: document.getElementById('create-niveau').value,
+        txtperm: document.getElementById('create-txtperm').value
+    };
+    
+    try {
+        const response = await fetch('/profils/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Utilisateur créé avec succès');
+            location.reload();
+        } else {
+            alert('Erreur: ' + result.message);
+        }
+    } catch (err) {
+        alert('Erreur de communication avec le serveur');
+    }
+});
+
+// Soumettre le formulaire de modification
+document.getElementById('editForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const id = document.getElementById('edit-id').value;
+    const formData = {
+        username: document.getElementById('edit-username').value,
+        password: document.getElementById('edit-password').value,
+        niveau: document.getElementById('edit-niveau').value,
+        txtperm: document.getElementById('edit-txtperm').value
+    };
+    
+    try {
+        const response = await fetch(`/profils/update/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Utilisateur modifié avec succès');
+            location.reload();
+        } else {
+            alert('Erreur: ' + result.message);
+        }
+    } catch (err) {
+        alert('Erreur de communication avec le serveur');
+    }
+});
+
+// Supprimer un utilisateur
+async function deleteProfil(id, username) {
+    if (!confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${username}" ?`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/profils/delete/${id}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Utilisateur supprimé avec succès');
+            location.reload();
+        } else {
+            alert('Erreur: ' + result.message);
+        }
+    } catch (err) {
+        alert('Erreur de communication avec le serveur');
+    }
+}
+
+// Fermer les modals en cliquant à l'extérieur
+window.onclick = function(event) {
+    const createModal = document.getElementById('createModal');
+    const editModal = document.getElementById('editModal');
+    
+    if (event.target === createModal) {
+        closeCreateModal();
+    }
+    if (event.target === editModal) {
+        closeEditModal();
+    }
+}
+</script>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

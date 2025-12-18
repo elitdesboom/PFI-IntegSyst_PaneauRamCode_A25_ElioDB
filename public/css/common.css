@@ -1,0 +1,527 @@
+/**
+ * @file     common.css
+ * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+ * @version  1.0
+ * @date     29/11/2025
+ * @brief    PFI - Panneau RAM - Styles communs à toutes les pages
+ */
+
+/* Reset de base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Body de base avec effet CRT */
+body {
+    font-family: var(--font-primary);
+    background: #000;
+    color: var(--color-text);
+    min-height: 100vh;
+    position: relative;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Image de fond par-dessus le noir */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('/image/imgpfifondnewvega.png') center no-repeat;
+    background-size: 100% auto;
+    z-index: 1;
+    pointer-events: none;
+    filter: brightness(0.6);
+}
+
+/* Effet scanline CRT */
+#loginContainer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+    );
+    pointer-events: none;
+    z-index: 100;
+}
+
+/* Effet scanline pour container-neon */
+.container-neon .scanline {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+    );
+    pointer-events: none;
+    z-index: 100;
+}
+
+/* Effet de bordure CRT externe (comme terminal) */
+body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 25px solid #000000;
+    border-radius: 0;
+    box-shadow: 
+        inset 0 0 80px rgba(0,0,0,0.95), 
+        0 0 20px rgba(0,0,0,0.8),
+        0 0 40px rgba(var(--color-primary-rgb), 0.15),
+        inset 0 0 5px rgba(var(--color-primary-rgb), 0.1);
+    pointer-events: none;
+    z-index: 9998;
+}
+
+/* Container standard avec effet néon */
+.container-neon {
+    background: rgba(0, 0, 0, 0.85);
+    border: none;
+    box-shadow: 
+        0 0 20px rgba(0, 255, 0, 0.8),
+        0 0 40px rgba(0, 255, 0, 0.6),
+        0 0 60px rgba(0, 255, 0, 0.4);
+    border-radius: 0;
+    padding: var(--spacing-xxl);
+    margin: 60px auto;
+    position: relative;
+    z-index: 10;
+    clip-path: polygon(
+        0 3%, 3% 0, 97% 0, 100% 3%,
+        100% 97%, 97% 100%, 3% 100%, 0 97%
+    );
+}
+
+/* Bordure octogonale avec trois traits pour chaque coin */
+.container-neon > * {
+    position: relative;
+    z-index: 5;
+}
+
+/* Glow vert sans bordure visible */
+.container-neon::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0;
+}
+
+/* Titres H1 avec effet néon */
+h1 {
+    color: var(--color-primary);
+    text-shadow: var(--shadow-text-lg);
+    font-weight: bold;
+    letter-spacing: 8px;
+}
+
+/* Titres H2 */
+h2 {
+    color: var(--color-primary);
+    text-shadow: var(--shadow-text-md);
+    letter-spacing: 4px;
+}
+
+/* Titres H3 */
+h3 {
+    color: var(--color-primary);
+    text-shadow: var(--shadow-text-sm);
+    letter-spacing: 2px;
+}
+
+/* Liens standard */
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+    text-shadow: var(--shadow-text-sm);
+    transition: all var(--transition-normal);
+}
+
+a:hover {
+    text-shadow: var(--shadow-text-md);
+}
+
+/* Boutons standard */
+.btn-primary {
+    padding: var(--spacing-md) var(--spacing-xxl);
+    background: rgba(var(--color-primary-rgb), 0.1);
+    border: var(--border-width) solid var(--color-primary);
+    color: var(--color-primary);
+    font-family: var(--font-primary);
+    font-size: var(--font-size-lg);
+    font-weight: bold;
+    letter-spacing: 3px;
+    cursor: pointer;
+    border-radius: var(--border-radius);
+    text-shadow: var(--shadow-text-sm);
+    transition: all var(--transition-normal);
+}
+
+.btn-primary:hover {
+    background: rgba(var(--color-primary-rgb), 0.2);
+    box-shadow: var(--shadow-glow-lg);
+    transform: translateY(-2px);
+}
+
+/* Bouton de déconnexion */
+.btn-danger {
+    padding: var(--spacing-md) var(--spacing-xxl);
+    background: rgba(var(--color-error-rgb), 0.2);
+    border: var(--border-width) solid var(--color-error);
+    color: var(--color-error);
+    font-family: var(--font-primary);
+    font-size: var(--font-size-lg);
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: var(--border-radius);
+    text-shadow: 0 0 5px var(--color-error);
+    transition: all var(--transition-normal);
+}
+
+.btn-danger:hover {
+    background: rgba(var(--color-error-rgb), 0.3);
+    box-shadow: 0 0 20px rgba(var(--color-error-rgb), 0.6);
+}
+
+/* Messages d'erreur */
+.error-message {
+    background: rgba(var(--color-error-rgb), 0.1);
+    border: var(--border-width) solid var(--color-error);
+    color: var(--color-error);
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius);
+    text-shadow: 0 0 5px var(--color-error);
+    animation: errorPulse 2s infinite;
+}
+
+/* Footer global */
+footer {
+    position: fixed;
+    bottom: var(--spacing-lg);
+    width: 100%;
+    text-align: center;
+    color: var(--color-primary);
+    text-shadow: var(--shadow-text-sm);
+    font-size: var(--font-size-xs);
+    z-index: 1;
+    opacity: var(--opacity-dim);
+}
+
+/* Badge de niveau */
+.niveau-badge {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-md);
+    border: var(--border-width) solid var(--color-primary);
+    border-radius: var(--border-radius);
+    background: rgba(var(--color-primary-rgb), 0.1);
+    font-size: var(--font-size-sm);
+    letter-spacing: 1px;
+    text-shadow: var(--shadow-text-sm);
+}
+
+.niveau-1 {
+    background: rgba(128, 128, 128, 0.2);
+    border-color: #888;
+    color: #888;
+}
+
+.niveau-2 {
+    background: rgba(0, 255, 255, 0.2);
+    border-color: var(--color-info);
+    color: var(--color-info);
+}
+
+.niveau-3 {
+    background: rgba(255, 255, 0, 0.2);
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+}
+
+.niveau-4 {
+    background: rgba(255, 0, 0, 0.2);
+    border-color: var(--color-error);
+    color: var(--color-error);
+}
+
+/* Container de page standard (pour alarmes, journal, dashboard, etc.) */
+.page-container {
+    max-width: 1400px;
+    margin: 120px auto 80px auto;
+    background: rgba(0, 0, 0, 0.8);
+    border: none;
+    box-shadow: none;
+    padding: var(--spacing-xl);
+    border-radius: var(--border-radius-large);
+    position: relative;
+    z-index: 100;
+    clip-path: polygon(
+        0 2%, 2% 0, 98% 0, 100% 2%,
+        100% 98%, 98% 100%, 2% 100%, 0 98%
+    );
+}
+
+.page-container h1 {
+    text-align: center;
+    text-shadow: var(--shadow-text-md);
+    margin-bottom: var(--spacing-sm);
+}
+
+/* Info utilisateur */
+.user-info {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+    opacity: var(--opacity-dim);
+}
+
+/* Body avec scroll pour les pages de contenu */
+body.scrollable {
+    overflow-y: auto;
+    padding: var(--spacing-lg);
+}
+
+/* ========================================================================
+   COMPOSANTS RÉUTILISABLES (Consolidés pour alarmes/journal/réglages)
+   ======================================================================== */
+
+/* Cartes statistiques/résumé */
+.stat-card,
+.summary-card {
+    background: rgba(var(--color-primary-rgb), 0.05);
+    border: 2px solid var(--color-primary);
+    padding: var(--spacing-lg);
+    border-radius: 8px;
+    text-align: center;
+    transition: all var(--transition-normal);
+}
+
+.stat-card:hover,
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-glow-lg);
+}
+
+.stat-card h3,
+.summary-card h3 {
+    margin: 0 0 var(--spacing-md) 0;
+    font-size: var(--font-size-lg);
+}
+
+.stat-value,
+.alarm-count {
+    font-size: 48px;
+    font-weight: bold;
+    margin: var(--spacing-md) 0;
+    text-shadow: var(--shadow-text-lg);
+    color: var(--color-primary);
+}
+
+/* Boutons de filtre réutilisables */
+.filter-btn,
+.severity-btn {
+    background: rgba(var(--color-primary-rgb), 0.1);
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary);
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    font-family: var(--font-primary);
+    font-size: var(--font-size-sm);
+    text-shadow: var(--shadow-text-sm);
+}
+
+.filter-btn:hover,
+.severity-btn:hover {
+    background: rgba(var(--color-primary-rgb), 0.2);
+    box-shadow: var(--shadow-glow-md);
+}
+
+.filter-btn.active,
+.severity-btn.active {
+    background: var(--color-primary);
+    color: var(--bg-main);
+    text-shadow: none;
+    box-shadow: var(--shadow-glow-lg);
+}
+
+/* Badges de sévérité */
+.severity-badge,
+.alarm-badge {
+    padding: 5px 15px;
+    border-radius: 3px;
+    font-weight: bold;
+    font-size: var(--font-size-sm);
+    text-shadow: none;
+}
+
+.critical-badge,
+.severity-badge.critical,
+.alarm-badge.critical {
+    background: var(--color-error);
+    color: var(--bg-main);
+}
+
+.warning-badge,
+.severity-badge.warning,
+.alarm-badge.warning {
+    background: var(--color-warning);
+    color: var(--bg-main);
+}
+
+.info-badge,
+.severity-badge.info,
+.alarm-badge.info {
+    background: var(--color-info);
+    color: var(--bg-main);
+}
+
+.ack-badge {
+    background: #0a0;
+    color: var(--bg-main);
+}
+
+/* Couleurs de sévérité pour cartes et boutons */
+.critical {
+    border-color: var(--color-error) !important;
+}
+
+.warning {
+    border-color: var(--color-warning) !important;
+}
+
+.info {
+    border-color: var(--color-info) !important;
+}
+
+.critical .stat-value,
+.critical .alarm-count {
+    color: var(--color-error);
+}
+
+.warning .stat-value,
+.warning .alarm-count {
+    color: var(--color-warning);
+}
+
+.info .stat-value,
+.info .alarm-count {
+    color: var(--color-info);
+}
+
+.severity-btn.critical {
+    border-color: var(--color-error);
+    color: var(--color-error);
+}
+
+.severity-btn.critical.active {
+    background: var(--color-error);
+    color: var(--bg-main);
+}
+
+.severity-btn.warning {
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+}
+
+.severity-btn.warning.active {
+    background: var(--color-warning);
+    color: var(--bg-main);
+}
+
+.severity-btn.info {
+    border-color: var(--color-info);
+    color: var(--color-info);
+}
+
+.severity-btn.info.active {
+    background: var(--color-info);
+    color: var(--bg-main);
+}
+
+/* Inputs et selects standard */
+input[type="text"],
+input[type="number"],
+input[type="password"],
+input[type="date"],
+select {
+    background: rgba(var(--color-primary-rgb), 0.1);
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary);
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-family: var(--font-primary);
+    font-size: var(--font-size-md);
+    transition: all var(--transition-fast);
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    box-shadow: var(--shadow-glow-md);
+}
+
+/* Grilles réutilisables */
+.grid-2col {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-lg);
+}
+
+.grid-3col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-lg);
+}
+
+.grid-4col {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-lg);
+}
+
+/* Input standard */
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.8);
+    border: var(--border-width) solid var(--color-primary);
+    color: var(--color-primary);
+    font-family: var(--font-primary);
+    font-size: var(--font-size-lg);
+    border-radius: var(--border-radius);
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+    outline: none;
+    box-shadow: var(--shadow-glow-md);
+    background: rgba(var(--color-primary-rgb), 0.05);
+}

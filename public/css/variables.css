@@ -1,0 +1,67 @@
+/**
+ * @file     variables.css
+ * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+ * @version  1.0
+ * @date     29/11/2025
+ * @brief    PFI - Panneau RAM - Variables CSS globales
+ */
+
+:root {
+    /* Couleurs principales */
+    --color-primary: #0f0;
+    --color-primary-rgb: 0, 255, 0;
+    --color-secondary: #00ff00;
+    --color-error: #f00;
+    --color-error-rgb: 255, 0, 0;
+    --color-warning: #ff0;
+    --color-info: #0ff;
+    --color-text: #0f0;
+    --color-text-dim: #0a0;
+    
+    /* Arrière-plans */
+    --bg-main: #000;
+    --bg-overlay: rgba(0, 0, 0, 0.26);
+    --bg-container: rgba(7, 7, 7, 0.50);
+    --bg-transparent: rgba(0, 0, 0, 0.3);
+    --bg-image: url('/image/istockphoto-1397842925-612x612.jpg');
+    
+    /* Bordures */
+    --border-width: 2px;
+    --border-width-thick: 3px;
+    --border-radius: 5px;
+    --border-radius-large: 10px;
+    
+    /* Espacements */
+    --spacing-xs: 5px;
+    --spacing-sm: 10px;
+    --spacing-md: 15px;
+    --spacing-lg: 20px;
+    --spacing-xl: 30px;
+    --spacing-xxl: 40px;
+    
+    /* Polices */
+    --font-primary: 'Courier New', monospace;
+    --font-size-sm: 12px;
+    --font-size-md: 14px;
+    --font-size-lg: 16px;
+    --font-size-xl: 20px;
+    --font-size-xxl: 28px;
+    
+    /* Ombres */
+    --shadow-text-sm: 0 0 5px var(--color-primary);
+    --shadow-text-md: 0 0 10px var(--color-primary);
+    --shadow-text-lg: 0 0 20px var(--color-primary), 0 0 40px var(--color-primary);
+    --shadow-glow-sm: 0 0 10px rgba(0, 255, 0, 0.5);
+    --shadow-glow-md: 0 0 20px rgba(0, 255, 0, 0.6);
+    --shadow-glow-lg: 0 0 30px rgba(0, 255, 0, 0.7);
+    --shadow-glow-xl: 0 0 40px rgba(0, 255, 0, 0.8);
+    
+    /* Transitions */
+    --transition-fast: 0.2s;
+    --transition-normal: 0.3s;
+    --transition-slow: 0.5s;
+    
+    /* Opacités */
+    --opacity-dim: 0.7;
+    --opacity-bright: 1;
+}

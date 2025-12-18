@@ -1,0 +1,71 @@
+/**
+ * @file     404.css
+ * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+ * @version  2.0
+ * @date     29/11/2025
+ * @brief    PFI - Panneau RAM - Styles pour la page 404
+ */
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+#errorContainer {
+    max-width: 700px;
+    width: 90%;
+    text-align: center;
+    margin-bottom: 60px;
+    padding: 60px 80px;
+}
+
+h1 {
+    font-size: 120px;
+    margin: 0 0 var(--spacing-lg) 0;
+    letter-spacing: 10px;
+}
+
+h2 {
+    font-size: var(--font-size-xxl);
+    margin: 0 0 var(--spacing-md) 0;
+}
+
+.subtitle {
+    color: #888;
+    font-size: 13px;
+    margin: var(--spacing-sm) 0 var(--spacing-xl) 0;
+    letter-spacing: 2px;
+}
+
+.matrix-text {
+    text-shadow: var(--shadow-text-sm);
+    font-size: var(--font-size-lg);
+    margin: var(--spacing-lg) 0;
+    letter-spacing: 1px;
+    line-height: 1.8;
+    opacity: 0.9;
+}
+
+.error-code {
+    background: var(--bg-transparent);
+    border: var(--border-width) solid var(--color-primary);
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius);
+    margin: var(--spacing-xl) 0;
+    font-size: 13px;
+    text-align: left;
+}
+
+.error-code p {
+    margin: 8px 0;
+    text-shadow: var(--shadow-text-sm);
+}
+
+a {
+    display: inline-block;
+    margin-top: var(--spacing-xl);
+}
+

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<!--
+/**
+  * @file     journal.ejs
+  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+  * @version  1.0
+  * @date     29/11/2025
+  * @brief    PFI - Panneau RAM - Journal d'événements (Niveau 4 uniquement)
+  */
+-->
+<html lang="fr">
+<head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="/css/journal.css">
+    <title>Panneau RAM - Journal</title>
+</head>
+<body class="scrollable">
+
+<div id="journalContainer" class="page-container">
+    <h1 class="glitch-fast">JOURNAL D'EVENEMENTS</h1>
+    <div class="user-info">
+        <p>Connecté en tant que: <strong><%= user.username %></strong></p>
+        <div class="niveau-badge">
+            <% 
+            const niveaux = ['INVITÉ', 'OPÉRATEUR', 'CONTREMAITRE', 'ADMINISTRATEUR'];
+            %>
+            Niveau <%= user.niveau %> - <%= niveaux[user.niveau - 1] %>
+        </div>
+    </div>
+    <!-- Statistiques -->
+    <div class="stats-summary">
+        <div class="stat-card">
+            <h3>AUJOURD'HUI</h3>
+            <div class="stat-value" id="statToday">-</div>
+            <p>Événements enregistrés</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>CETTE SEMAINE</h3>
+            <div class="stat-value" id="statWeek">-</div>
+            <p>Total des événements</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>ALARMES</h3>
+            <div class="stat-value" id="statAlarmes">-</div>
+            <p>Alarmes déclenchées</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>COMMANDES</h3>
+            <div class="stat-value" id="statCommandes">-</div>
+            <p>Commandes exécutées</p>
+        </div>
+    </div>
+    
+    <!-- Filtres et recherche -->
+    <div class="filters-section">
+        <div class="search-bar">
+            <label>RECHERCHE:</label>
+            <input type="text" id="searchInput" placeholder="Rechercher dans les événements...">
+        </div>
+        
+        <div class="filters-bar">
+            <label>TYPE:</label>
+            <button class="filter-btn active" onclick="filterByType('all')">TOUS</button>
+            <button class="filter-btn" onclick="filterByType('alarm')">ALARMES</button>
+            <button class="filter-btn" onclick="filterByType('command')">COMMANDES</button>
+            <button class="filter-btn" onclick="filterByType('system')">SYSTEME</button>
+            <button class="filter-btn" onclick="filterByType('user')">UTILISATEURS</button>
+        </div>
+        
+        <div class="date-filter">
+            <label>PÉRIODE:</label>
+            <select id="periodFilter" onchange="filterByPeriod(this.value)">
+                <option value="today">Aujourd'hui</option>
+                <option value="week" selected>Cette semaine</option>
+                <option value="month">Ce mois</option>
+                <option value="all">Tout l'historique</option>
+                <option value="custom">Personnalisé</option>
+            </select>
+            
+            <div id="customDateRange" style="display: none;">
+                <input type="date" id="dateFrom">
+                <span>à</span>
+                <input type="date" id="dateTo">
+                <button class="btn-apply" onclick="applyCustomDateFilter()">APPLIQUER</button>
+            </div>
+        </div>
+        
+        <div class="severity-filter">
+            <label>SÉVÉRITÉ:</label>
+            <button class="severity-btn active" onclick="filterBySeverity('all')">TOUS</button>
+            <button class="severity-btn critical" onclick="filterBySeverity('critical')">CRITIQUE</button>
+            <button class="severity-btn warning" onclick="filterBySeverity('warning')">AVERT.</button>
+            <button class="severity-btn info" onclick="filterBySeverity('info')">INFO</button>
+        </div>
+        
+        <!-- Critère 1.14 - Filtre par utilisateur -->
+        <div class="user-filter">
+            <label>UTILISATEUR:</label>
+            <select id="userFilter" onchange="filterByUser(this.value)">
+                <option value="all">Tous les utilisateurs</option>
+                <% if (users && users.length > 0) { %>
+                    <% users.forEach(u => { %>
+                        <option value="<%= u.UserLogin %>"><%= u.UserLogin %></option>
+                    <% }); %>
+                <% } %>
+            </select>
+            <button class="btn-rapport" onclick="generateUserReport()">RAPPORT UTILISATEUR</button>
+        </div>
+    </div>
+    
+    <!-- Liste des événements -->
+    <div class="events-container">
+        <h2>HISTORIQUE DES EVENEMENTS</h2>
+        
+        <div class="events-list">
+            <!-- Les événements seront chargés dynamiquement depuis la base de données -->
+            <div style="text-align: center; padding: var(--spacing-xl); color: var(--color-text-dim);">
+                <p>Chargement des événements en cours...</p>
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="pagination">
+            <button class="page-btn" onclick="changePage(1)">&lt;&lt;</button>
+            <button class="page-btn" onclick="changePage('prev')">&lt;</button>
+            <span class="page-info" id="pageInfo">Chargement...</span>
+            <button class="page-btn" onclick="changePage('next')">&gt;</button>
+            <button class="page-btn" id="lastPageBtn" onclick="changePage(1)">&gt;&gt;</button>
+        </div>
+    </div>
+    
+    <!-- Actions globales -->
+    <div class="global-actions">
+        <button class="btn-secondary" onclick="clearFilters()">RÉINITIALISER FILTRES</button>
+        <button class="btn-secondary" onclick="exportJournal('csv')">EXPORTER CSV</button>
+        <button class="btn-secondary" onclick="exportJournal('pdf')">EXPORTER PDF</button>
+        <button class="btn-secondary" onclick="purgeOldEvents()">PURGER ANCIENS</button>
+        <a href="/dashboard" class="btn-primary">RETOUR AU DASHBOARD</a>
+    </div>
+</div>
+
+<script src="/scripts/journal.js"></script>
+
+<%- include('../partials/footer') %>
+        
+        events.forEach(event => {
+            const message = event.querySelector('.event-message').textContent.toLowerCase();
+            if (message.includes(searchTerm)) {
+                event.style.display = 'flex';
+            } else {
+                event.style.display = 'none';
+            }
+        });
+    });
+    
+    // Filtre par type
+    function filterByType(type) {
+        // Mettre à jour les boutons actifs
+        document.querySelectorAll('.filters-bar .filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        
+        // Filtrer les événements
+        const events = document.querySelectorAll('.event-item');
+        events.forEach(event => {
+            if (type === 'all' || event.dataset.type === type) {
+                event.style.display = 'flex';
+            } else {
+                event.style.display = 'none';
+            }
+        });
+    }
+    
+    // Filtre par période
+    function filterByPeriod(period) {
+        const customRange = document.getElementById('customDateRange');
+        
+        if (period === 'custom') {
+            customRange.style.display = 'flex';
+        } else {
+            customRange.style.display = 'none';
+            // TODO: Filtrer selon la période sélectionnée
+            console.log('Période sélectionnée:', period);
+        }
+    }
+    
+    // Filtre par sévérité
+    function filterBySeverity(severity) {
+        // Mettre à jour les boutons actifs
+        document.querySelectorAll('.severity-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        
+        // Filtrer les événements
+        const events = document.querySelectorAll('.event-item');
+        events.forEach(event => {
+            if (severity === 'all' || event.dataset.severity === severity) {
+                event.style.display = 'flex';
+            } else {
+                event.style.display = 'none';
+            }
+        });
+    }
+    
+    // Appliquer filtre de dates personnalisé
+    function applyCustomDateFilter() {
+        const dateFrom = document.getElementById('dateFrom').value;
+        const dateTo = document.getElementById('dateTo').value;
+        
+        if (!dateFrom || !dateTo) {
+            alert('ERREUR\\n\\nVeuillez sélectionner une date de début et de fin.');
+            return;
+        }
+        
+        // Charger les événements pour la plage de dates
+        loadEventsByDateRange(dateFrom, dateTo);
+    }
+    
+    // Critère 1.14 - Filtre par utilisateur
+    function filterByUser(username) {
+        if (username === 'all') {
+            loadEvents({ userId: '' });
+        } else {
+            loadEvents({ userId: username });
+        }
+    }
+    
+    // Critère 1.14 - Générer rapport utilisateur
+    async function generateUserReport() {
+        const userSelect = document.getElementById('userFilter');
+        const username = userSelect.value;
+        
+        if (username === 'all') {
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/journal/rapport/utilisateur/${encodeURIComponent(username)}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                console.log('Rapport utilisateur:', data);
+            }
+        } catch (err) {
+            console.error('Erreur rapport utilisateur:', err);
+        }
+    }
+    
+    // Critère 1.14 - Charger événements par plage de dates
+    async function loadEventsByDateRange(dateFrom, dateTo) {
+        try {
+            const response = await fetch(`/journal/rapport/dates?dateFrom=${dateFrom}&dateTo=${dateTo}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                alert(`RAPPORT PAR DATES\\n\\n` +
+                      `Du ${dateFrom} au ${dateTo}\\n` +
+                      `Total événements: ${data.total}\\n\\n` +
+                      `Voir la console pour les détails par jour.`);
+                console.log('Rapport par dates:', data);
+                // Mettre à jour l'affichage avec les événements
+                displayEvents(data.events);
+            } else {
+                alert('Erreur lors de la génération du rapport');
+            }
+        } catch (err) {
+            console.error('Erreur rapport dates:', err);
+            alert('Erreur de communication avec le serveur');
+        }
+    }
+    
+    // Variables de pagination
+    let currentPage = 1;
+    const eventsPerPage = 20;
+    let totalEvents = 0;
+    
+    // Charger les statistiques depuis l'API
+    async function loadStatistics() {
+        try {
+            const response = await fetch('/journal/statistics');
+            const data = await response.json();
+            
+            if (data.success && data.stats) {
+                document.getElementById('statToday').textContent = data.stats.today || 0;
+                document.getElementById('statWeek').textContent = data.stats.week || 0;
+                
+                // Compter les alarmes et commandes
+                let alarmes = 0;
+                let commandes = 0;
+                if (data.stats.byType) {
+                    data.stats.byType.forEach(item => {
+                        if (item.type === 'ALARME') alarmes = item.count;
+                        if (item.type === 'COMMANDE' || item.type === 'LOG_CMD') commandes += item.count;
+                    });
+                }
+                document.getElementById('statAlarmes').textContent = alarmes;
+                document.getElementById('statCommandes').textContent = commandes;
+            }
+        } catch (err) {
+            console.error('Erreur chargement statistiques:', err);
+        }
+    }
+    
+    // Charger les événements depuis l'API
+    async function loadEvents(filters = {}) {
+        try {
+            filters.limit = eventsPerPage;
+            filters.offset = (currentPage - 1) * eventsPerPage;
+            
+            const params = new URLSearchParams(filters);
+            const response = await fetch(`/journal/events?${params}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                displayEvents(data.events);
+                totalEvents = data.count || 0;
+                updatePagination();
+            }
+        } catch (err) {
+            console.error('Erreur chargement événements:', err);
+        }
+    }
+    
+    // Mettre à jour la pagination
+    function updatePagination() {
+        const totalPages = Math.ceil(totalEvents / eventsPerPage);
+        document.getElementById('pageInfo').textContent = 
+            `Page ${currentPage} sur ${totalPages} (${totalEvents} événements)`;
+        document.getElementById('lastPageBtn').onclick = () => changePage(totalPages);
+    }
+    
+    // Afficher les événements dans le DOM
+    function displayEvents(events) {
+        const container = document.querySelector('.events-list');
+        if (!container) return;
+        
+        if (events.length === 0) {
+            container.innerHTML = '<div style="text-align: center; padding: var(--spacing-xl); color: var(--color-text-dim);"><p>Aucun événement trouvé</p></div>';
+            return;
+        }
+        
+        container.innerHTML = events.map(event => {
+            const date = new Date(event.timestamp);
+            const dateStr = date.toLocaleString('fr-CA');
+            
+            // Ne pas afficher de badge pour INFO, seulement CRITICAL et WARNING
+            let badgeHtml = '';
+            let itemClass = '';
+            let iconHtml = '>';
+            
+            if (event.severite === 'CRITICAL') {
+                badgeHtml = '<span class="event-badge critical-badge">CRITIQUE</span>';
+                itemClass = 'critical';
+                iconHtml = '!';
+            } else if (event.severite === 'WARNING') {
+                badgeHtml = '<span class="event-badge warning-badge">AVERTISSEMENT</span>';
+                itemClass = 'warning';
+                iconHtml = '⚠';
+            }
+            
+            // Définir la classe selon le type
+            if (event.type === 'COMMANDE' || event.type === 'LOG_CMD') itemClass += ' command';
+            if (event.type === 'ALARME') itemClass += ' alarm';
+            if (event.type === 'SYSTEME') itemClass += ' system';
+            
+            return `
+                <div class="event-item ${itemClass}" data-type="${event.type}" data-severity="${event.severite}">
+                    <div class="event-icon">
+                        <span>${iconHtml}</span>
+                    </div>
+                    <div class="event-content">
+                        <div class="event-header">
+                            <span class="event-time">${dateStr}</span>
+                            ${badgeHtml}
+                            <span class="event-type">${event.type}</span>
+                        </div>
+                        <div class="event-message">
+                            <strong>${event.titre}</strong>
+                            <p>Utilisateur: ${event.utilisateur_nom || 'SYSTÈME'} - ${event.message}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    // Charger les événements au chargement de la page
+    window.addEventListener('DOMContentLoaded', () => {
+        loadStatistics();
+        loadEvents();
+    });
+    
+    // Pagination
+    function changePage(action) {
+        const totalPages = Math.ceil(totalEvents / eventsPerPage);
+        
+        if (action === 'prev' && currentPage > 1) {
+            currentPage--;
+        } else if (action === 'next' && currentPage < totalPages) {
+            currentPage++;
+        } else if (typeof action === 'number' && action >= 1 && action <= totalPages) {
+            currentPage = action;
+        }
+        
+        loadEvents();
+    }
+    
+    // Réinitialiser les filtres
+    function clearFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('periodFilter').value = 'week';
+        filterByType('all');
+        filterBySeverity('all');
+        
+        document.querySelectorAll('.event-item').forEach(event => {
+            event.style.display = 'flex';
+        });
+    }
+    
+    // Exporter le journal
+    function exportJournal(format) {
+        // TODO: Générer fichier CSV/PDF
+        console.log('Export demandé par <%= user.username %> - Format:', format);
+        alert('EXPORT EN COURS\n\nFormat: ' + format.toUpperCase() + '\nLe fichier sera téléchargé automatiquement.\n(Fonctionnalité en développement)');
+    }
+    
+    // Purger les anciens événements
+    function purgeOldEvents() {
+        if (confirm('ATTENTION\n\nSupprimer les événements de plus de 90 jours?\n\nCette action est IRREVERSIBLE.')) {
+            // TODO: Appeler l'API de purge
+            console.log('Purge demandée par <%= user.username %>');
+            alert('PURGE EN COURS\n\nLes événements de plus de 90 jours seront supprimés.\n(Fonctionnalité en développement)');
+        }
+    }
+</script>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

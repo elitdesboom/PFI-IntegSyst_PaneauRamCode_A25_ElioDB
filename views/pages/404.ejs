@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+/**
+  * @file     404.ejs
+  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+  * @version  2.1
+  * @date     18/11/2025
+  * @brief    PFI - Panneau RAM - Page 404 (Route introuvable)
+  * @details  Page d'erreur 404 avec style terminal Hex 
+  */
+-->
+<html lang="fr">
+<head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="/css/404.css">
+    <title>Panneau RAM - 404</title>
+</head>
+<body>
+
+<div id="errorContainer" class="container-neon">
+    <h1 class="glitch">404</h1>
+    <h2>BUG DANS LA MATRICE</h2>
+    <div class="subtitle">ERREUR SYSTÈME - RÉALITÉ COMPROMISE</div>
+    
+    <div class="matrix-text">
+        <p>La réalité que vous cherchez n'existe pas...</p>
+        <p>Ou peut-être n'a-t-elle jamais existé ?</p>
+    </div>
+    
+    <div class="error-code">
+        <p>MATRIX_ERROR: REALITY_NOT_FOUND</p>
+        <p>PATH: <%= originalUrl %></p>
+        <p>STATUS: La ressource demandée a glitché hors de la simulation.</p>
+        <p>ACTION: Retour au point d'entrée recommandé.</p>
+    </div>
+    
+    <a href="/login">[ RÉINTÉGRER LA MATRICE ]</a>
+</div>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

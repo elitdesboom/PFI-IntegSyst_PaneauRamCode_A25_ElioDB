@@ -1,0 +1,435 @@
+/**
+ * @file     journal.css
+ * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+ * @version  2.0
+ * @date     05/12/2025
+ * @brief    PFI - Panneau RAM - Styles pour le journal d'événements (optimisé)
+ * @note     Utilise classes communes de common.css pour réduire duplication
+ */
+
+#journalContainer {
+    max-width: 1600px;
+    clip-path: polygon(
+        0 20px, 20px 0,
+        calc(100% - 20px) 0, 100% 20px,
+        100% calc(100% - 20px), calc(100% - 20px) 100%,
+        20px 100%, 0 calc(100% - 20px)
+    );
+}
+
+/* Statistiques (utilise .grid-4col + .stat-card de common.css) */
+.stats-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.stat-card h3 {
+    color: var(--color-text-dim);
+}
+
+/* Section de filtres */
+.filters-section {
+    background: rgba(var(--color-primary-rgb), 0.05);
+    border: 2px solid var(--color-primary);
+    padding: var(--spacing-lg);
+    border-radius: 8px;
+    margin-bottom: var(--spacing-xl);
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.search-bar label {
+    font-size: var(--font-size-md);
+    color: var(--color-primary);
+    min-width: 100px;
+}
+
+.search-bar input {
+    flex: 1;
+    background: rgba(var(--color-primary-rgb), 0.1);
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary);
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-family: var(--font-primary);
+    font-size: var(--font-size-md);
+}
+
+.search-bar input:focus {
+    outline: none;
+    box-shadow: var(--shadow-glow-md);
+}
+
+/* Filtres (utilise .filter-btn et .severity-btn de common.css) */
+.filters-bar,
+.date-filter,
+.severity-filter,
+.user-filter {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+    flex-wrap: wrap;
+}
+
+.filters-bar label,
+.date-filter label,
+.severity-filter label,
+.user-filter label {
+    font-size: var(--font-size-md);
+    color: var(--color-primary);
+    min-width: 100px;
+}
+
+/* Critère 1.14 - Filtre utilisateur */
+.user-filter select {
+    background: rgba(var(--color-primary-rgb), 0.1);
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary);
+    padding: 8px 12px;
+    border-radius: 5px;
+    font-family: var(--font-primary);
+    font-size: var(--font-size-sm);
+    min-width: 200px;
+    cursor: pointer;
+}
+
+.user-filter select:focus {
+    outline: none;
+    box-shadow: var(--shadow-glow-sm);
+}
+
+.btn-rapport {
+    background: rgba(var(--color-primary-rgb), 0.1);
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary);
+    padding: 8px 16px;
+    border-radius: 5px;
+    font-family: var(--font-primary);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-rapport:hover {
+    background: var(--color-primary);
+    color: var(--color-bg-dark);
+    box-shadow: var(--shadow-glow-md);
+}
+
+/* Selects et inputs de date (utilisent styles de common.css) */
+.date-filter select {
+    padding: 8px 12px;
+    font-size: var(--font-size-sm);
+}
+
+#customDateRange {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-left: var(--spacing-md);
+}
+
+#customDateRange input {
+    padding: 8px 12px;
+}
+
+.btn-apply {
+    background: rgba(var(--color-primary-rgb), 0.1);
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary);
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: var(--font-primary);
+    font-size: var(--font-size-sm);
+}
+
+.btn-apply:hover {
+    background: var(--color-primary);
+    color: var(--bg-main);
+}
+
+/* Liste d'événements */
+.events-container {
+    margin-bottom: var(--spacing-xl);
+}
+
+.events-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
+}
+
+.event-item {
+    display: flex;
+    gap: var(--spacing-md);
+    background: rgba(var(--color-primary-rgb), 0.05);
+    border: 2px solid var(--color-primary);
+    border-left-width: 6px;
+    padding: var(--spacing-md);
+    border-radius: 8px;
+    transition: all var(--transition-normal);
+}
+
+.event-item:hover {
+    box-shadow: var(--shadow-glow-md);
+    transform: translateX(5px);
+}
+
+.event-item.critical {
+    border-left-color: var(--color-error);
+}
+
+.event-item.warning {
+    border-left-color: var(--color-warning);
+}
+
+.event-item.command {
+    border-left-color: var(--color-info);
+}
+
+.event-item.user {
+    border-left-color: #0af;
+}
+
+.event-item.system {
+    border-left-color: #0f0;
+}
+
+.event-item.acknowledged,
+.event-item.resolved {
+    border-left-color: #0a0;
+    opacity: 0.8;
+}
+
+/* Icônes d'événements */
+.event-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(var(--color-primary-rgb), 0.1);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.event-icon span {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.icon-critical {
+    color: var(--color-error);
+    text-shadow: 0 0 10px var(--color-error);
+}
+
+.icon-warning {
+    color: var(--color-warning);
+    text-shadow: 0 0 10px var(--color-warning);
+}
+
+.icon-command {
+    color: var(--color-info);
+    text-shadow: 0 0 10px var(--color-info);
+}
+
+.icon-user {
+    color: #0af;
+    filter: grayscale(0);
+}
+
+.icon-system {
+    color: var(--color-primary);
+    text-shadow: 0 0 10px var(--color-primary);
+}
+
+.icon-ack,
+.icon-resolved {
+    color: #0a0;
+    text-shadow: 0 0 10px #0a0;
+}
+
+/* Contenu de l'événement */
+.event-content {
+    flex: 1;
+}
+
+.event-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+    flex-wrap: wrap;
+}
+
+.event-time {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-dim);
+}
+
+.event-badge {
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-weight: bold;
+    font-size: var(--font-size-xs);
+    text-shadow: none;
+}
+
+.critical-badge {
+    background: var(--color-error);
+    color: var(--bg-main);
+}
+
+.warning-badge {
+    background: var(--color-warning);
+    color: var(--bg-main);
+}
+
+.ack-badge,
+.resolved-badge {
+    background: #0a0;
+    color: var(--bg-main);
+}
+
+.event-type {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-dim);
+    text-transform: uppercase;
+}
+
+.event-message {
+    margin: var(--spacing-sm) 0;
+}
+
+.event-message strong {
+    display: block;
+    font-size: var(--font-size-lg);
+    margin-bottom: 5px;
+    color: var(--color-primary);
+    text-shadow: var(--shadow-text-sm);
+}
+
+.event-message p {
+    margin: 0;
+    font-size: var(--font-size-md);
+    line-height: 1.6;
+}
+
+.event-footer {
+    display: flex;
+    gap: var(--spacing-lg);
+    margin-top: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-dim);
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-xl);
+}
+
+.page-btn {
+    background: rgba(var(--color-primary-rgb), 0.1);
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary);
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    font-family: var(--font-primary);
+    font-size: var(--font-size-md);
+}
+
+.page-btn:hover {
+    background: var(--color-primary);
+    color: var(--bg-main);
+    box-shadow: var(--shadow-glow-md);
+}
+
+.page-info {
+    padding: 0 var(--spacing-lg);
+    font-size: var(--font-size-md);
+    color: var(--color-primary);
+}
+
+/* Actions globales */
+.global-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: center;
+    margin-top: var(--spacing-xl);
+    flex-wrap: wrap;
+}
+
+.btn-secondary {
+    background: rgba(var(--color-primary-rgb), 0.1);
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary);
+    padding: var(--spacing-md) var(--spacing-xl);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    font-family: var(--font-primary);
+    font-size: var(--font-size-md);
+    text-shadow: var(--shadow-text-sm);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-secondary:hover {
+    background: rgba(var(--color-primary-rgb), 0.2);
+    box-shadow: var(--shadow-glow-md);
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .stats-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-summary {
+        grid-template-columns: 1fr;
+    }
+    
+    .filters-bar,
+    .date-filter,
+    .severity-filter {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .event-item {
+        flex-direction: column;
+    }
+    
+    .event-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .event-footer {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+    }
+    
+    .global-actions {
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,148 @@
+/**
+ * @file     dashboard.css
+ * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+ * @version  2.0
+ * @date     29/11/2025
+ * @brief    PFI - Panneau RAM - Styles pour le tableau de bord
+ */
+
+#dashboardContainer {
+    max-width: 1500px;
+    border: none !important;
+    background: rgba(0, 0, 0, 0.5) !important;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.menu-item {
+    background: rgba(var(--color-primary-rgb), 0.1);
+    border: var(--border-width) solid var(--color-primary);
+    padding: var(--spacing-lg);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all var(--transition-normal);
+    display: block;
+}
+
+.menu-item:hover {
+    background: rgba(var(--color-primary-rgb), 0.2);
+    box-shadow: var(--shadow-glow-lg);
+    transform: translateY(-3px);
+}
+
+.menu-item.disabled {
+    opacity: var(--opacity-dimmer);
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.menu-item h3 {
+    margin: 0 0 var(--spacing-sm) 0;
+    font-size: var(--font-size-xl);
+    text-shadow: var(--shadow-text-sm);
+    color: var(--color-primary);
+}
+
+.menu-item p {
+    margin: 0;
+    font-size: var(--font-size-md);
+    color: var(--color-primary);
+}
+
+.required-level {
+    font-size: var(--font-size-sm);
+    color: var(--color-error);
+    text-shadow: 0 0 5px var(--color-error);
+    margin-top: 8px;
+}
+
+.logout-btn {
+    width: 100%;
+    padding: var(--spacing-md);
+}
+
+/* Panneaux de contrôle (toggle) */
+.control-panel {
+    background: rgba(var(--color-primary-rgb), 0.05);
+    border: 2px solid var(--color-primary);
+    padding: var(--spacing-lg);
+    margin: var(--spacing-lg) 0;
+    border-radius: 8px;
+    box-shadow: var(--shadow-glow-md);
+}
+
+.control-panel h3 {
+    text-align: center;
+    margin-bottom: var(--spacing-md);
+    text-shadow: var(--shadow-text-md);
+    color: var(--color-primary);
+}
+
+/* Placeholder caméra */
+.camera-view {
+    text-align: center;
+}
+
+.placeholder-camera {
+    background: rgba(0, 0, 0, 0.5);
+    border: 2px dashed var(--color-primary);
+    padding: var(--spacing-xl);
+    margin-top: var(--spacing-md);
+    border-radius: 8px;
+}
+
+/* Contrôle des valves */
+.valves-control {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-md);
+}
+
+.valve-slider {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.valve-slider label {
+    font-size: var(--font-size-md);
+    color: var(--color-primary);
+    text-shadow: var(--shadow-text-sm);
+}
+
+.slider {
+    width: 100%;
+    height: 25px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(var(--color-primary-rgb), 0.2);
+    outline: none;
+    border-radius: 5px;
+    border: 1px solid var(--color-primary);
+}
+
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--color-primary);
+    cursor: pointer;
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--color-primary);
+}
+
+.slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--color-primary);
+    cursor: pointer;
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--color-primary);
+}
+
